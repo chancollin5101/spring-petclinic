@@ -42,12 +42,10 @@ public abstract class EntityUtils {
 	 */
 	public static <T extends BaseEntity> T getById(Collection<T> entities, Class<T> entityClass, int entityId)
 			throws ObjectRetrievalFailureException {
-		for (T entity : entities) {
-			if (entity.getId() != null && entity.getId() == entityId && entityClass.isInstance(entity)) {
-				return entity;
-			}
-		}
-		throw new ObjectRetrievalFailureException(entityClass, entityId);
+		return entities.stream()
+			.filter(entity -> entity.getId() != null && entity.getId() == entityId && entityClass.isInstance(entity))
+			.findFirst()
+			.orElseThrow(() -> new ObjectRetrievalFailureException(entityClass, entityId));
 	}
 
 }

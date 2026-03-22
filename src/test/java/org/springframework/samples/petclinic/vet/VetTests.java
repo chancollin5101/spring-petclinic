@@ -15,8 +15,12 @@
  */
 package org.springframework.samples.petclinic.vet;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+
 import org.junit.jupiter.api.Test;
-import org.springframework.util.SerializationUtils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -26,13 +30,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 class VetTests {
 
 	@Test
-	void testSerialization() {
+	void testSerialization() throws Exception {
 		Vet vet = new Vet();
 		vet.setFirstName("Zaphod");
 		vet.setLastName("Beeblebrox");
 		vet.setId(123);
-		@SuppressWarnings("deprecation")
-		Vet other = (Vet) SerializationUtils.deserialize(SerializationUtils.serialize(vet));
+		Vet other;
+		try (var baos = new ByteArrayOutputStream(); var oos = new ObjectOutputStream(baos)) {
+			oos.writeObject(vet);
+			oos.flush();
+			try (var bais = new ByteArrayInputStream(baos.toByteArray());
+					var ois = new ObjectInputStream(bais)) {
+				other = (Vet) ois.readObject();
+			}
+		}
 		assertThat(other.getFirstName()).isEqualTo(vet.getFirstName());
 		assertThat(other.getLastName()).isEqualTo(vet.getLastName());
 		assertThat(other.getId()).isEqualTo(vet.getId());
