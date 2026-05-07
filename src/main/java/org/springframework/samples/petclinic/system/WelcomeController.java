@@ -16,14 +16,22 @@
 
 package org.springframework.samples.petclinic.system;
 
+import org.springframework.samples.petclinic.system.client.SystemServiceClient;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 class WelcomeController {
 
+	private final SystemServiceClient systemServiceClient;
+
+	WelcomeController(SystemServiceClient systemServiceClient) {
+		this.systemServiceClient = systemServiceClient;
+	}
+
 	@GetMapping("/")
 	public String welcome() {
+		systemServiceClient.fetchWelcome();
 		return "welcome";
 	}
 
