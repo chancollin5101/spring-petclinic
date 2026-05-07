@@ -15,6 +15,7 @@
  */
 package org.springframework.samples.petclinic.system;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -28,10 +29,33 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 class CrashController {
 
+	static final String CRASH_MESSAGE = "Expected: controller used to showcase what "
+			+ "happens when an exception is thrown";
+
+	private final SystemPlatformClient platformClient;
+
+	CrashController() {
+		this(null);
+	}
+
+	@Autowired
+	CrashController(SystemPlatformClient platformClient) {
+		this.platformClient = platformClient;
+	}
+
 	@GetMapping("/oups")
 	public String triggerException() {
-		throw new RuntimeException(
-				"Expected: controller used to showcase what " + "happens when an exception is thrown");
+		if (this.platformClient != null) {
+			try {
+				this.platformClient.triggerCrash();
+			}
+			catch (RuntimeException ignored) {
+				// The platform microservice intentionally returns 5xx for /oups; any
+				// transport or server-side failure is surfaced below as the canonical
+				// RuntimeException so the monolith's response shape is preserved.
+			}
+		}
+		throw new RuntimeException(CRASH_MESSAGE);
 	}
 
 }
