@@ -17,6 +17,8 @@
 package org.springframework.samples.petclinic.system;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.samples.petclinic.system.client.SystemServiceClient;
+import org.springframework.samples.petclinic.system.client.WelcomeResponse;
 
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
@@ -30,12 +32,27 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 // luck ((plain(st) UNIT test)! :)
 class CrashControllerTests {
 
-	final CrashController testee = new CrashController();
+	final CrashController testee = new CrashController(new ThrowingSystemServiceClient());
 
 	@Test
 	void testTriggerException() {
 		assertThatExceptionOfType(RuntimeException.class).isThrownBy(() -> testee.triggerException())
 			.withMessageContaining("Expected: controller used to showcase what happens when an exception is thrown");
+	}
+
+	private static final class ThrowingSystemServiceClient implements SystemServiceClient {
+
+		@Override
+		public WelcomeResponse fetchWelcome() {
+			return new WelcomeResponse("Welcome");
+		}
+
+		@Override
+		public void triggerCrash() {
+			throw new RuntimeException(
+					"Expected: controller used to showcase what happens when an exception is thrown");
+		}
+
 	}
 
 }

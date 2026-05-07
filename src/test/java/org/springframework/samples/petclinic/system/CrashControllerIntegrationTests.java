@@ -17,11 +17,13 @@
 package org.springframework.samples.petclinic.system;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.willThrow;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -40,6 +42,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
+import org.springframework.samples.petclinic.system.client.SystemServiceClient;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /**
  * Integration Test for {@link CrashController}.
@@ -57,6 +61,17 @@ class CrashControllerIntegrationTests {
 
 	@Autowired
 	private TestRestTemplate rest;
+
+	@MockitoBean
+	private SystemServiceClient systemServiceClient;
+
+	@BeforeEach
+	void stubMicroserviceCrash() {
+		willThrow(
+				new RuntimeException("Expected: controller used to showcase what happens when an exception is thrown"))
+			.given(systemServiceClient)
+			.triggerCrash();
+	}
 
 	@Test
 	void testTriggerExceptionJson() {
